@@ -9,7 +9,7 @@ inherits a new entry.
 from __future__ import annotations
 
 import re
-from typing import Iterable
+from typing import AbstractSet, Iterable
 
 from .models import MessageHeader
 
@@ -73,10 +73,10 @@ def _matches_word_list(local: str, words: Iterable[str]) -> bool:
     return False
 
 
-def is_free_mail(email: str) -> bool:
+def is_free_mail(email: str, domains: AbstractSet[str] = FREE_MAIL_DOMAINS) -> bool:
     """True for a consumer or ISP domain. Exact domain match, so ``notgmail.com`` is work mail."""
     domain = (email or "").strip().lower().rsplit("@", 1)[-1]
-    return bool(domain) and domain in FREE_MAIL_DOMAINS
+    return bool(domain) and domain in domains
 
 
 def is_role_mailbox(email: str) -> bool:

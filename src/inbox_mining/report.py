@@ -46,12 +46,15 @@ def format_report(result: MiningResult, limit: int = 15) -> str:
         f"RELATIONSHIPS: {len(people)} people from {kept} addresses "
         f"({result.merged_addresses} merged by name)"
     )
-    header = f"  {'Name':<22} {'Wrote':>5} {'To':>4} {'Mtg':>4}  {'First seen':<11} Last touch"
+    header = (f"  {'Name':<20} {'Latest domain':<30} {'Wrote':>5} {'To':>3} {'Mtg':>3}"
+              f"  {'First seen':<10}  Last touch")
     lines.append(header)
     for r in people[:limit]:
+        domain = r.last_touch_email.rsplit("@", 1)[-1]
         lines.append(
-            f"  {r.name[:22]:<22} {r.messages_from_contact:>5} {r.client_wrote_to:>4} "
-            f"{r.small_meetings:>4}  {r.first_seen:%Y-%m-%d}  {r.last_touch:%Y-%m-%d}"
+            f"  {r.name[:20]:<20} {domain[:30]:<30} {r.messages_from_contact:>5} "
+            f"{r.client_wrote_to:>3} {r.small_meetings:>3}  {r.first_seen:%Y-%m-%d}  "
+            f"{r.last_touch:%Y-%m-%d}"
         )
         if r.moved_on:
             lines.append(f"      address moved: {r.first_seen_email} -> {r.last_touch_email}")

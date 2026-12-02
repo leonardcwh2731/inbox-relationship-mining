@@ -6,9 +6,9 @@ reason, so the rejection counts in the report add up to the addresses dropped.
 
 from __future__ import annotations
 
-from typing import Optional, Set
+from typing import AbstractSet, Optional, Set
 
-from .filters import is_automated_address, is_free_mail, is_role_mailbox
+from .filters import FREE_MAIL_DOMAINS, is_automated_address, is_free_mail, is_role_mailbox
 from .models import AddressEvidence
 
 # Rejection reasons, in the order they are checked.
@@ -35,7 +35,11 @@ def is_reciprocal(ev: AddressEvidence) -> bool:
     return ev.messages_from_contact > 0 or ev.client_wrote_to > 0 or ev.small_meetings > 0
 
 
-def rejection_reason(ev: AddressEvidence, client_domains: Set[str]) -> Optional[str]:
+def rejection_reason(
+    ev: AddressEvidence,
+    client_domains: Set[str],
+    free_mail_domains: AbstractSet[str] = FREE_MAIL_DOMAINS,
+) -> Optional[str]:
     """Return the first rule that rejects this address, or ``None`` if it qualifies."""
     if ev.domain in client_domains:
         return INTERNAL
@@ -43,7 +47,7 @@ def rejection_reason(ev: AddressEvidence, client_domains: Set[str]) -> Optional[
         return ROLE
     if is_automated_address(ev.email):
         return AUTOMATED
-    if is_free_mail(ev.email):
+    if is_free_mail(ev.email, free_mail_domains):
         return FREE_MAIL
     if (
         ev.messages_from_contact > 0

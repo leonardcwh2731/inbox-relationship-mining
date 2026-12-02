@@ -1,0 +1,203 @@
+[
+ {
+  "id": "e00001",
+  "start": "2016-11-15T19:18:34Z",
+  "status": "confirmed",
+  "attendees": [
+   {
+    "email": "diane.grant@harborlight.example.com",
+    "displayName": "Diane Grant"
+   },
+   {
+    "email": "laura.fleming@keystone-media.example.com",
+    "displayName": "Laura Fleming"
+   },
+   {
+    "email": "christopher.hardin@harborlight.example.com",
+    "displayName": "Christopher Hardin"
+   }
+  ]
+ },
+ {
+  "id": "e00003",
+  "start": "2018-01-26T06:03:47Z",
+  "status": "cancelled",
+  "attendees": [
+   {
+    "email": "diane.grant@harborlight.example.com",
+    "displayName": "Diane Grant"
+   },
+   {
+    "email": "keith.garza@bluepeak-foods.example.com",
+    "displayName": "Keith Garza"
+   }
+  ]
+ },
+ {
+  "id": "e00002",
+  "start": "2021-07-06T18:51:59Z",
+  "status": "confirmed",
+  "attendees": [
+   {
+    "email": "diane.grant@harborlight.example.com",
+    "displayName": "Diane Grant"
+   },
+   {
+    "email": "vincent.gordon@brightwater-bank.example.com",
+    "displayName": "Vincent Gordon"
+   },
+   {
+    "email": "robin.huffman@keystone-media.example.com",
+    "displayName": "Robin Huffman"
+   },
+   {
+    "email": "marissa.elliott@northgate-retail.example.com",
+    "displayName": "Marissa Elliott"
+   },
+   {
+    "email": "darren.hernandez@atlas-logistics.example.com",
+    "displayName": "Darren Hernandez"
+   },
+   {
+    "email": "noah.frazier@meridian-health.example.com",
+    "displayName": "Noah Frazier"
+   },
+   {
+    "email": "matthew.moses@northgate-retail.example.com",
+    "displayName": "Matthew Moses"
+   },
+   {
+    "email": "diana.bean@orchard-coffee.example.com",
+    "displayName": "Diana Bean"
+   },
+   {
+    "email": "susan.reynolds@lumen-apparel.example.com",
+    "displayName": "Susan Reynolds"
+   },
+   {
+    "email": "kenneth.monroe@orchard-coffee.example.com",
+    "displayName": "Kenneth Monroe"
+   },
+   {
+    "email": "mia.watts@northgate-retail.example.com",
+    "displayName": "Mia Watts"
+   },
+   {
+    "email": "cristian.snyder@cobalt-labs.example.com",
+    "displayName": "Cristian Snyder"
+   },
+   {
+    "email": "jacob.watson@atlas-logistics.example.com",
+    "displayName": "Jacob Watson"
+   },
+   {
+    "email": "robert.torres@northgate-retail.example.com",
+    "displayName": "Robert Torres"
+   },
+   {
+    "email": "tonya.petersen@keystone-media.example.com",
+    "displayName": "Tonya Petersen"
+   },
+   {
+    "email": "natasha.andrews@bluepeak-foods.example.com",
+    "displayName": "Natasha Andrews"
+   },
+   {
+    "email": "barbara.mckenzie@cobalt-labs.example.com",
+    "displayName": "Barbara Mckenzie"
+   },
+   {
+    "email": "brenda.webster@keystone-media.example.com",
+    "displayName": "Brenda Webster"
+   },
+   {
+    "email": "michelle.larsen@northgate-retail.example.com",
+    "displayName": "Michelle Larsen"
+   },
+   {
+    "email": "karl.hall@silverline-travel.example.com",
+    "displayName": "Karl Hall"
+   },
+   {
+    "email": "erica.miles@copperleaf-home.example.com",
+    "displayName": "Erica Miles"
+   },
+   {
+    "email": "cheryl.hamilton@cobalt-labs.example.com",
+    "displayName": "Cheryl Hamilton"
+   },
+   {
+    "email": "michael.strong@cobalt-labs.example.com",
+    "displayName": "Michael Strong"
+   },
+   {
+    "email": "michael.lawson@bluepeak-foods.example.com",
+    "displayName": "Michael Lawson"
+   },
+   {
+    "email": "adam.hooper@acme-studio.example.com",
+    "displayName": "Adam Hooper"
+   },
+   {
+    "email": "taylor.arroyo@redfern-games.example.com",
+    "displayName": "Taylor Arroyo"
+   },
+   {
+    "email": "johnny.bradford@acme-studio.example.com",
+    "displayName": "Johnny Bradford"
+   },
+   {
+    "email": "shelly.bailey@bluepeak-foods.example.com",
+    "displayName": "Shelly Bailey"
+   },
+   {
+    "email": "bradley.kelley@northgate-retail.example.com",
+    "displayName": "Bradley Kelley"
+   },
+   {
+    "email": "kristine.klein@redfern-games.example.com",
+    "displayName": "Kristine Klein"
+   },
+   {
+    "email": "leslie.roy@copperleaf-home.example.com",
+    "displayName": "Leslie Roy"
+   },
+   {
+    "email": "marc.floyd@bluepeak-foods.example.com",
+    "displayName": "Marc Floyd"
+   },
+   {
+    "email": "zachary.stephenson@brightwater-bank.example.com",
+    "displayName": "Zachary Stephenson"
+   },
+   {
+    "email": "stephanie.brooks@copperleaf-home.example.com",
+    "displayName": "Stephanie Brooks"
+   },
+   {
+    "email": "joshua.dixon@atlas-logistics.example.com",
+    "displayName": "Joshua Dixon"
+   },
+   {
+    "email": "john.gray@acme-studio.example.com",
+    "displayName": "John Gray"
+   },
+   {
+    "email": "sharon.brock@bluepeak-foods.example.com",
+    "displayName": "Sharon Brock"
+   },
+   {
+    "email": "paul.delacruz@bluepeak-foods.example.com",
+    "displayName": "Paul Delacruz"
+   },
+   {
+    "email": "derek.martin@bluepeak-foods.example.com",
+    "displayName": "Derek Martin"
+   },
+   {
+    "email": "john.price@silverline-travel.example.com",
+    "displayName": "John Price"
+   }
+  ]
+ }
+]
