@@ -1,6 +1,6 @@
 # Inbox Relationship Mining: a clean list of real relationships from Gmail and Calendar, read-only
 
-> Part of Relationship Digest, a system I built and run in production for B2B creative agencies. See the [hub repo](https://github.com/leonardcwh2731/relationship-digest).
+> Part of Relationship Digest, a system I built and run in production for B2B creative agencies. See the [hub repo](https://github.com/leonardcwh2731/veraops).
 
 ## The problem
 
