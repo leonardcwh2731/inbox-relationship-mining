@@ -5,7 +5,11 @@ address. The cleaned display name is the strongest free signal that two
 addresses belong together, but names collide, so a merge also needs:
 
 1. the address's local part to plausibly belong to that name, and
-2. the two addresses not to be busy at different companies at the same time.
+2. the two addresses not to be in use in the same months at different companies.
+
+Comparing active months, not first/last spans, keeps the "came back" case
+(old address, new address, then the old one again) as one person: its spans
+overlap, but the months each address was actually used do not.
 
 A wrong split leaves two rows for one person (visible, fixable). A wrong merge
 attaches one person's history to a stranger (invisible). The rules lean towards
@@ -15,15 +19,15 @@ splitting.
 from __future__ import annotations
 
 from collections import defaultdict
-from datetime import timedelta
 from typing import Dict, List
 
 from .models import AddressEvidence, Relationship
 from .names import address_belongs_to, name_key, pick_display_name
 
-# Two addresses at different domains that were both active over a window longer
-# than this look like two different people, not one job change. # example values
-MAX_CONCURRENT_OVERLAP = timedelta(days=30)
+# Two addresses at different domains that were both used in more months than this
+# look like two different people, not one job change. A move month can show
+# both addresses, so one shared month is allowed. # example values
+MAX_SHARED_ACTIVE_MONTHS = 1
 
 
 def guess_name_from_address(email: str) -> str:
@@ -33,19 +37,12 @@ def guess_name_from_address(email: str) -> str:
     return " ".join(p.capitalize() for p in parts) if len(parts) >= 2 else email
 
 
-def _overlap(a: AddressEvidence, b: AddressEvidence) -> timedelta:
-    if not (a.first_seen and a.last_seen and b.first_seen and b.last_seen):
-        return timedelta(0)
-    start = max(a.first_seen, b.first_seen)
-    end = min(a.last_seen, b.last_seen)
-    return max(end - start, timedelta(0))
-
-
 def can_merge(a: AddressEvidence, b: AddressEvidence, full_name: str) -> bool:
     """True when two same-name addresses are safe to treat as one person."""
     if not (address_belongs_to(a.email, full_name) and address_belongs_to(b.email, full_name)):
         return False
-    if a.domain != b.domain and _overlap(a, b) > MAX_CONCURRENT_OVERLAP:
+    shared = len(a.active_months & b.active_months)
+    if a.domain != b.domain and shared > MAX_SHARED_ACTIVE_MONTHS:
         return False
     return True
 

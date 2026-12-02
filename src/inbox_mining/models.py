@@ -11,7 +11,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime
 from email.utils import getaddresses, parseaddr
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Set, Tuple
 
 # Header names the scan is allowed to request. Bulk-mail markers are headers too,
 # which is what lets newsletter detection run without reading a body.
@@ -124,9 +124,11 @@ class AddressEvidence:
     large_meetings: int = 0
     first_seen: Optional[datetime] = None
     last_seen: Optional[datetime] = None
+    active_months: Set[str] = field(default_factory=set)
 
     def touch(self, when: datetime) -> None:
-        """Widen the first/last-seen window to include ``when``."""
+        """Record activity at ``when``: widen first/last seen and mark the month active."""
+        self.active_months.add(when.strftime("%Y-%m"))
         if self.first_seen is None or when < self.first_seen:
             self.first_seen = when
         if self.last_seen is None or when > self.last_seen:
