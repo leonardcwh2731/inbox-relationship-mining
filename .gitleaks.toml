@@ -1,0 +1,4 @@
+title = "inbox-relationship-mining gitleaks config"
+
+[extend]
+useDefault = true
