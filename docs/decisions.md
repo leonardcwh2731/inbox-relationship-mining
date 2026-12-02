@@ -14,7 +14,8 @@ audit line of who started each scan.
 
 ## 2. Read-only scopes, enforced in code, not just requested
 
-**Decision.** Request only `gmail.readonly` and `calendar.readonly`. This repo also
+**Decision.** Request only `gmail.readonly` and `calendar.readonly` (the Google app is verified
+for these restricted scopes). This repo also
 refuses any grant that comes back with anything else; production does not re-check the
 grant yet.
 

@@ -22,8 +22,8 @@ flowchart TD
 ```
 
 The diagram shows production. This repo runs one simplified pass instead: the scope check
-refuses a grant with any write scope (production requests read-only scopes and does not
-re-check the grant), drafts and mass emails are dropped while scanning, the two-way check
+refuses a grant with any write scope (production uses Google OAuth verified for restricted
+scopes, requests read-only Gmail and Calendar, and does not re-check the grant), drafts and mass emails are dropped while scanning, the two-way check
 runs on every address, and people are merged by cleaned display name. Production merges
 after the LinkedIn lookup, using the profile's work history.
 

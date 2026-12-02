@@ -8,7 +8,7 @@ An agency founder's real network lives in their Gmail and Calendar, not in their
 
 ## What this does
 
-- **Connects** Google with read-only scopes and stores the refresh token encrypted. Connecting never starts a scan. This demo also refuses any grant that comes back with a write scope; production only requests read-only scopes.
+- **Connects** Google through Google OAuth, verified for restricted scopes (read-only Gmail and Calendar), and stores the refresh token encrypted. Connecting never starts a scan. This demo also refuses any grant that comes back with a write scope; production only requests the read-only Gmail and Calendar scopes.
 - **Scans** message headers and calendar attendee lists only. No bodies are requested or stored by the scan.
 - **Filters** shared mailboxes (info@, billing@), automated senders, personal free-mail and ISP domains, and anything Claude judges is not a person.
 - **Requires**, for addresses with no LinkedIn profile, a two-way relationship: the contact wrote, the client wrote to them on the To line (never just Cc), or they shared a small email or meeting. Mass emails (more than 20 recipients) and drafts count for nothing.
@@ -130,7 +130,7 @@ CHECK AGAINST FIXTURE LABELS (demo output)
 
 ## Stack
 
-- **Google OAuth 2.0**, `gmail.readonly` + `calendar.readonly` ([`adapters/google_oauth.py`](src/inbox_mining/adapters/google_oauth.py))
+- **Google OAuth 2.0**, verified for restricted scopes, `gmail.readonly` + `calendar.readonly` ([`adapters/google_oauth.py`](src/inbox_mining/adapters/google_oauth.py))
 - **Gmail API** `users.messages.list` / `users.messages.get` with `format=metadata` ([`adapters/gmail_api.py`](src/inbox_mining/adapters/gmail_api.py))
 - **Google Calendar API** `events.list` ([`adapters/google_calendar.py`](src/inbox_mining/adapters/google_calendar.py))
 - **Claude Haiku** for the address second check ([`adapters/claude_haiku.py`](src/inbox_mining/adapters/claude_haiku.py))
