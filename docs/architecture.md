@@ -4,22 +4,22 @@
 
 ```mermaid
 flowchart TD
-    A[Client clicks Connect Google] --> B[Google OAuth 2.0 consent<br/>gmail.readonly + calendar.readonly]
+    A["Client clicks<br/>Connect Google"] --> B["Google OAuth 2.0<br/>consent<br/>gmail.readonly +<br/>calendar.readonly"]
     B --> C[OAuth callback]
     C --> D{Any write scope?}
-    D -- yes --> X[Refuse, store nothing]
-    D -- no --> E[Fernet-encrypt refresh token<br/>Supabase Postgres / SQLite]
-    E --> F[State: connected, awaiting operator]
+    D -- yes --> X["Refuse, store<br/>nothing"]
+    D -- no --> E["Fernet-encrypt<br/>refresh token<br/>Supabase Postgres /<br/>SQLite"]
+    E --> F["State: connected,<br/>awaiting operator"]
     F -. nothing happens until .-> G[Operator starts scan]
-    G --> H[Gmail API messages.list + get<br/>format=metadata, header allow-list]
-    G --> I[Google Calendar API events.list<br/>attendee lists]
+    G --> H["Gmail API<br/>messages.list + get<br/>format=metadata,<br/>header allow-list"]
+    G --> I["Google Calendar API<br/>events.list<br/>attendee lists"]
     H --> J[Per-address evidence]
     I --> J
-    J --> K[Screen, first rule wins<br/>internal / role / automated / free-mail /<br/>newsletter / drafts-only / mass-only / no reciprocity]
-    K --> L[Claude Haiku second opinion<br/>can only remove]
-    L --> M[Name-based dedupe<br/>name gate + active-month check]
-    M --> N[Relationship list<br/>first-seen vs last-touch address]
-    K --> O[Rejection counts per rule]
+    J --> K["Screen, first rule<br/>wins<br/>internal / role /<br/>automated /<br/>free-mail /<br/>newsletter /<br/>drafts-only /<br/>mass-only / no<br/>reciprocity"]
+    K --> L["Claude Haiku second<br/>opinion<br/>can only remove"]
+    L --> M["Name-based dedupe<br/>name gate +<br/>active-month check"]
+    M --> N["Relationship list<br/>first-seen vs<br/>last-touch address"]
+    K --> O["Rejection counts per<br/>rule"]
 ```
 
 ## Modules

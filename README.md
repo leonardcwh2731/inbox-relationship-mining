@@ -18,11 +18,11 @@ An agency founder's real network lives in their Gmail and Calendar, not in their
 
 ```mermaid
 flowchart LR
-    A[Google OAuth 2.0<br/>read-only Gmail + Calendar scopes] --> B[Fernet-encrypted token<br/>Supabase Postgres / SQLite<br/>awaiting operator]
-    B -->|operator starts scan| C[Gmail API messages.list/get format=metadata<br/>Calendar API events.list]
+    A["Google OAuth 2.0<br/>read-only Gmail +<br/>Calendar scopes"] --> B["Fernet-encrypted<br/>token<br/>Supabase Postgres /<br/>SQLite<br/>awaiting operator"]
+    B -->|operator starts scan| C["Gmail API<br/>messages.list/get<br/>format=metadata<br/>Calendar API<br/>events.list"]
     C --> D[Per-message filters<br/>drafts, blast cap]
-    D --> E[Per-address screen<br/>role, automated, free-mail,<br/>newsletter, reciprocity]
-    E --> H[Claude Haiku<br/>second opinion, remove-only]
+    D --> E["Per-address screen<br/>role, automated,<br/>free-mail,<br/>newsletter,<br/>reciprocity"]
+    E --> H["Claude Haiku<br/>second opinion,<br/>remove-only"]
     H --> F[Name-based dedupe]
     F --> G[Relationship list<br/>+ counts per rule]
 ```
