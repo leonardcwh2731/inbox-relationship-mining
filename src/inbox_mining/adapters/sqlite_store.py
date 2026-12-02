@@ -1,4 +1,4 @@
-"""SQLite token store. Production keeps the same row shape in Supabase Postgres.
+"""SQLite token store. Production keeps tokens in Supabase Postgres, encrypted in the database.
 
 Only ciphertext is written; the encryption key never touches the database.
 """

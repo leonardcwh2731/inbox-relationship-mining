@@ -8,11 +8,11 @@ An agency founder's real network lives in their Gmail and Calendar, not in their
 
 ## What this does
 
-- **Connects** Google with read-only scopes, refuses any grant that could write, and stores the refresh token encrypted. Connecting never starts a scan.
-- **Scans** message headers and calendar attendee lists only. No bodies are requested or stored.
-- **Filters** drafts, blasts (more than 20 recipients, judged per message), role mailboxes, automated and newsletter senders, free-mail and ISP domains, and the client's own colleagues.
-- **Requires** reciprocity: the contact wrote, the client wrote to them on the To line (never just Cc), or they met in a small meeting.
-- **Merges** the same person across addresses by cleaned display name, and records which address the relationship started on and which it last used.
+- **Connects** Google with read-only scopes and stores the refresh token encrypted. Connecting never starts a scan. This demo also refuses any grant that comes back with a write scope; production only requests read-only scopes.
+- **Scans** message headers and calendar attendee lists only. No bodies are requested or stored by the scan.
+- **Filters** shared mailboxes (info@, billing@), automated senders, personal free-mail and ISP domains, and anything Claude judges is not a person.
+- **Requires**, for addresses with no LinkedIn profile, a two-way relationship: the contact wrote, the client wrote to them on the To line (never just Cc), or they shared a small email or meeting. Mass emails (more than 20 recipients) and drafts count for nothing.
+- **Merges** the same person across addresses. This demo merges by cleaned display name; production merges later, by name plus LinkedIn work history.
 
 ## How it works
 
@@ -21,26 +21,31 @@ An agency founder's real network lives in their Gmail and Calendar, not in their
 flowchart LR
     A["Connect<br/>Google,<br/>read-only"] --> B["Lock the key<br/>+ wait for<br/>operator"]
     B -->|"operator<br/>starts scan"| C["Read who<br/>wrote and<br/>who met"]
-    C --> D["Drop drafts<br/>+ mass<br/>emails"]
-    D --> E["Drop noise,<br/>keep two-way<br/>contacts"]
+    C --> D["Drop shared<br/>+ automated<br/>addresses"]
+    D --> E["Set aside<br/>personal<br/>addresses"]
     E --> H["Second check<br/>(Claude),<br/>remove-only"]
-    H --> F["Merge the<br/>same person"]
-    F --> G["List of real<br/>connections"]
+    H --> F["Work<br/>addresses<br/>kept"]
+    F --> L["Look up<br/>LinkedIn<br/>(next repo)"]
+    L -->|"no<br/>profile"| R["Keep only<br/>two-way, small<br/>mail"]
 ```
 
-1. **Connect Google, read-only.** The founder signs in with Google (a restricted-scope verified app in production). Every permission granted is checked against a read-only list; anything that could change the mailbox is refused.
+The diagram shows production. Steps 1 to 6 are the onboarding scan. Step 7 runs later, only on
+addresses the LinkedIn lookup could not resolve.
+
+1. **Connect Google, read-only.** The founder signs in with Google and grants `gmail.readonly` and `calendar.readonly`, nothing that can change the mailbox.
 2. **Lock the key + wait for operator.** The sign-in key is encrypted before it is stored, and nothing else happens. The account now waits for an operator.
-3. **Read who wrote and who met.** A named operator starts the scan. From Gmail it reads only who sent each email, who received it, the date, and bulk-mail markers such as an unsubscribe line, never the message itself. From Google Calendar it reads only who attended, when, and whether the event went ahead.
-4. **Drop drafts + mass emails.** Drafts are skipped. An email with more than 20 people on the To and Cc lines is a mass email, and appearing on it counts for nothing. This is judged email by email, not thread by thread: big invite threads often carry small replies between the client's own teammates, and a whole-thread test would wave everyone on the invite through.
-5. **Drop noise, keep two-way contacts.** Rules run in order and the first one that fires is counted, so the report adds up. An address survives only if the contact wrote, the client wrote to them directly, or they met in a small meeting.
-6. **Second check (Claude), remove-only.** Claude looks over the survivors for anything that is not a person (list aliases, odd automated senders). It can only remove, never add.
-7. **Merge the same person.** Addresses with the same clean full name merge when each address plausibly belongs to that name and they were not in use in the same months at different companies. See [docs/architecture.md](docs/architecture.md).
-8. **List of real connections.** One row per person, with the address the relationship started on and the one it last used.
+3. **Read who wrote and who met.** An operator starts the scan. From Gmail it reads only the From, To, Cc and Subject headers, never the message itself, paging the mailbox in 3-month windows. From Google Calendar it reads who attended each event.
+4. **Drop shared + automated addresses.** Shared mailboxes (info@, billing@) and automated senders (no-reply@) are skipped as they are read. They name nobody.
+5. **Set aside personal addresses.** Gmail, Yahoo and other free-mail or ISP addresses are stored for the record but marked not relevant, so no later step spends a lookup on them. A personal domain names no company.
+6. **Second check (Claude), remove-only.** Claude Haiku reads the remaining addresses in batches of 50 and marks anything that is not a real person at a real company (list aliases, odd automated senders). It can only remove, never add, and a failed batch removes nothing.
+7. **Keep only two-way, small mail.** For an address with no LinkedIn profile, the real threads are read before anything else is spent on it. It qualifies only if the contact wrote, the client wrote to them on the To line (never just Cc), or they shared a small email. A monitoring screen (switched on for one account so far) applies the same test and also counts a small meeting. An email or event with more than 20 people counts for nothing. This is judged email by email, not thread by thread: big invite threads often carry small replies between the client's own teammates, and a whole-thread test would wave everyone on the invite through.
+
+**Where this demo differs.** To fit in one repo, the demo runs everything in a single pass over a synthetic mailbox: it skips drafts and mass emails while scanning, applies the two-way rule to every address (not only those with no profile), and merges people by cleaned display name. In production, drafts are excluded when threads are read for evidence, the two-way rule runs only in step 7, and duplicates are merged after the LinkedIn lookup, using work history. The address the relationship started on and the one it last used are worked out later in production, when the threads are read. See [docs/architecture.md](docs/architecture.md).
 
 ## Results in production
 
 - 138,000+ addresses scanned across client inboxes.
-- In one client's unmatched address pool, about 31% of addresses were personal free-mail. Dropping them before any live lookup removed them from every later, paid step.
+- In one client's unmatched address pool, about 31% of addresses were personal free-mail. Dropping them up front means no later lookup is spent on them.
 - The per-message cap closed a gap where contacts who had never written or been written to were entering the pipeline from a single large invite thread.
 
 ## Run it in 2 minutes
@@ -125,11 +130,11 @@ CHECK AGAINST FIXTURE LABELS (demo output)
 
 ## Stack
 
-- **Google OAuth 2.0**, restricted-scope verified app, `gmail.readonly` + `calendar.readonly` ([`adapters/google_oauth.py`](src/inbox_mining/adapters/google_oauth.py))
+- **Google OAuth 2.0**, `gmail.readonly` + `calendar.readonly` ([`adapters/google_oauth.py`](src/inbox_mining/adapters/google_oauth.py))
 - **Gmail API** `users.messages.list` / `users.messages.get` with `format=metadata` ([`adapters/gmail_api.py`](src/inbox_mining/adapters/gmail_api.py))
 - **Google Calendar API** `events.list` ([`adapters/google_calendar.py`](src/inbox_mining/adapters/google_calendar.py))
-- **Claude Haiku** for the address second opinion ([`adapters/claude_haiku.py`](src/inbox_mining/adapters/claude_haiku.py))
+- **Claude Haiku** for the address second check ([`adapters/claude_haiku.py`](src/inbox_mining/adapters/claude_haiku.py))
 - **Supabase Postgres** for token and address storage in production; **SQLite** in this repo ([`adapters/sqlite_store.py`](src/inbox_mining/adapters/sqlite_store.py))
-- **Python** on **DigitalOcean** in production; `cryptography` (Fernet) for token encryption; pytest, ruff
+- **Python** on **DigitalOcean** in production. Tokens are encrypted inside Postgres in production; this repo uses `cryptography` (Fernet). pytest, ruff
 
 Every real adapter reads keys from environment variables (`.env.example`) and has a mock twin. The mocks are the default, so the demo and tests run with no keys and no network.
