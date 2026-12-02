@@ -15,14 +15,15 @@ from .models import MessageHeader
 
 # A message with MORE than this many To+Cc recipients is mass distribution.
 # Real one-to-one and small-team mail sits well under it; campaign blasts and
-# all-hands invites sit far over it. # example values
+# all-hands invites sit far over it. # production value
 BLAST_RECIPIENT_CAP = 20
 
 # A calendar event with more attendees than this is a seminar, not a meeting.
-MEETING_ATTENDEE_CAP = 20  # example values
+MEETING_ATTENDEE_CAP = 20  # production value (same cap as messages)
 
 # Consumer mail and ISP domains. An address here names no company, so it can
-# never anchor a work relationship. Short generic list. # example values
+# never anchor a work relationship. Shortened example list; production keeps a
+# longer one in one shared place.
 FREE_MAIL_DOMAINS = frozenset(
     {
         "gmail.com",
@@ -40,7 +41,7 @@ FREE_MAIL_DOMAINS = frozenset(
     }
 )
 
-# Shared or system mailboxes. Never a person. # example values
+# Shared or system mailboxes. Never a person. Shortened example list.
 ROLE_LOCALPARTS = frozenset(
     {
         "info", "admin", "support", "help", "hello", "team", "contact", "sales",
@@ -50,7 +51,7 @@ ROLE_LOCALPARTS = frozenset(
     }
 )
 
-# Local parts that mark an automated or newsletter sender. # example values
+# Local parts that mark an automated or newsletter sender. Shortened example list.
 AUTOMATED_LOCALPARTS = frozenset(
     {
         "noreply", "no-reply", "donotreply", "do-not-reply", "mailer-daemon",

@@ -14,7 +14,7 @@ import unicodedata
 from collections import Counter
 from typing import Iterable, List
 
-# Words that mark a display name as a team, company or mailbox. # example values
+# Words that mark a display name as a team, company or mailbox. Shortened example list.
 NOT_A_PERSON_WORDS = frozenset(
     {
         "team", "support", "info", "sales", "admin", "office", "accounts", "billing",

@@ -16,10 +16,10 @@ from pathlib import Path
 
 from cryptography.fernet import Fernet
 
+from inbox_mining.adapters.sqlite_store import SQLiteTokenStore
 from inbox_mining.auth import (
     ConnectionService,
     FernetCipher,
-    InMemoryTokenStore,
     MockOAuthProvider,
 )
 from inbox_mining.filters import FREE_MAIL_DOMAINS, is_blast_message
@@ -56,16 +56,17 @@ def main() -> None:
     config = json.loads((SAMPLE / "config.json").read_text())
     client_email = config["client_addresses"][0]
 
-    print("== 1. Connect (mock Google consent) ==")
+    print("== 1. Connect (mock Google OAuth consent) ==")
     service = ConnectionService(
         provider=MockOAuthProvider(client_email),
         cipher=FernetCipher(Fernet.generate_key()),
-        store=InMemoryTokenStore(),
+        store=SQLiteTokenStore(),  # Supabase Postgres in production
     )
     service.handle_callback(code="demo-code")
-    stored = service.store.rows[client_email]
-    print(f"  scopes granted: {', '.join(s.rsplit('/', 1)[-1] for s in stored['scopes'])}")
-    print(f"  token stored encrypted: {len(stored['ciphertext'])} bytes of ciphertext")
+    granted = service.provider.exchange_code("demo-code").scopes
+    print(f"  scopes granted: {', '.join(s.rsplit('/', 1)[-1] for s in granted)}")
+    ciphertext = service.store.load(client_email) or b""
+    print(f"  token stored encrypted in SQLite: {len(ciphertext)} bytes of ciphertext")
     print(f"  state: {service.state(client_email).value} (no scan has run)")
 
     print("\n== 2. Operator starts the scan ==")
