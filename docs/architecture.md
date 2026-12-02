@@ -4,19 +4,19 @@
 
 ```mermaid
 flowchart TD
-    A[Client clicks Connect Google] --> B[Consent screen<br/>gmail.readonly + calendar.readonly]
+    A[Client clicks Connect Google] --> B[Google OAuth 2.0 consent<br/>gmail.readonly + calendar.readonly]
     B --> C[OAuth callback]
     C --> D{Any write scope?}
     D -- yes --> X[Refuse, store nothing]
-    D -- no --> E[Encrypt refresh token<br/>store ciphertext]
+    D -- no --> E[Fernet-encrypt refresh token<br/>Supabase Postgres / SQLite]
     E --> F[State: connected, awaiting operator]
     F -. nothing happens until .-> G[Operator starts scan]
-    G --> H[Header-only scan<br/>From / To / Cc / Date + bulk markers]
-    G --> I[Calendar scan<br/>attendee lists]
+    G --> H[Gmail API messages.list + get<br/>format=metadata, header allow-list]
+    G --> I[Google Calendar API events.list<br/>attendee lists]
     H --> J[Per-address evidence]
     I --> J
     J --> K[Screen, first rule wins<br/>internal / role / automated / free-mail /<br/>newsletter / drafts-only / mass-only / no reciprocity]
-    K --> L[Optional second opinion<br/>can only remove]
+    K --> L[Claude Haiku second opinion<br/>can only remove]
     L --> M[Name-based dedupe<br/>name gate + active-month check]
     M --> N[Relationship list<br/>first-seen vs last-touch address]
     K --> O[Rejection counts per rule]
@@ -34,9 +34,14 @@ flowchart TD
 | `screen.py` | Ordered rejection rules and the reciprocity test |
 | `names.py` | Display-name cleaning, name keys, "does this address belong to this name" |
 | `dedupe.py` | Groups qualifying addresses into people |
-| `judge.py` | Optional model second opinion (mock by default, Anthropic if a key is set) |
+| `judge.py` | Second-opinion protocol + mock (Claude Haiku adapter used when a key is set) |
 | `pipeline.py` | Wires it together, returns relationships + rejection counts |
 | `report.py` | Text report |
+| `adapters/google_oauth.py` | Google OAuth 2.0 code exchange + userinfo, refresh-token grant |
+| `adapters/gmail_api.py` | Gmail API `users.messages.list` / `get` with `format=metadata` |
+| `adapters/google_calendar.py` | Google Calendar API `events.list` on the primary calendar |
+| `adapters/claude_haiku.py` | Claude Haiku address check, batches of 50 |
+| `adapters/sqlite_store.py` | SQLite token store (Supabase Postgres in production) |
 
 ## Data flow detail
 

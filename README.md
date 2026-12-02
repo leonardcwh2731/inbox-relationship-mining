@@ -18,18 +18,19 @@ An agency founder's real network lives in their Gmail and Calendar, not in their
 
 ```mermaid
 flowchart LR
-    A[Connect Google<br/>read-only scopes] --> B[Encrypted token<br/>awaiting operator]
-    B -->|operator starts scan| C[Header-only scan<br/>Gmail + Calendar]
+    A[Google OAuth 2.0<br/>read-only Gmail + Calendar scopes] --> B[Fernet-encrypted token<br/>Supabase Postgres / SQLite<br/>awaiting operator]
+    B -->|operator starts scan| C[Gmail API messages.list/get format=metadata<br/>Calendar API events.list]
     C --> D[Per-message filters<br/>drafts, blast cap]
     D --> E[Per-address screen<br/>role, automated, free-mail,<br/>newsletter, reciprocity]
-    E --> F[Name-based dedupe]
+    E --> H[Claude Haiku<br/>second opinion, remove-only]
+    H --> F[Name-based dedupe]
     F --> G[Relationship list<br/>+ counts per rule]
 ```
 
-1. **Connect.** The OAuth callback checks every granted scope against a read-only allow-list, encrypts the refresh token and stops. State: connected, awaiting operator.
-2. **Scan.** A named operator starts the scan. The Gmail adapter asks for `format=metadata` with a header allow-list (From, To, Cc, Date, and bulk-mail markers like List-Unsubscribe).
+1. **Connect.** Google OAuth 2.0 (a restricted-scope verified app in production). The callback checks every granted scope against a read-only allow-list, encrypts the refresh token and stops. State: connected, awaiting operator.
+2. **Scan.** A named operator starts the scan. The Gmail API adapter calls `users.messages.list` then `users.messages.get` with `format=metadata` and a header allow-list (From, To, Cc, Date, and bulk-mail markers like List-Unsubscribe). The Google Calendar API adapter calls `events.list` and keeps only attendees, start time and status.
 3. **Per message.** Drafts are skipped. A message with more than 20 To+Cc recipients is a blast, and appearing on it counts for nothing. The cap is applied to each message, not each thread: big invite threads often carry small replies between the client's own teammates, and a per-thread test would wave everyone on the invite through.
-4. **Per address.** Rules run in order and the first one that fires is counted, so the report adds up. An address survives only with reciprocity.
+4. **Per address.** Rules run in order and the first one that fires is counted, so the report adds up. An address survives only with reciprocity. Claude Haiku then gives a second opinion on the survivors (list aliases, odd automated senders) and can only remove.
 5. **Dedupe.** Addresses with the same clean full name merge when each address plausibly belongs to that name and they were not in use in the same months at different companies. See [docs/architecture.md](docs/architecture.md).
 
 ## Results in production
@@ -47,13 +48,13 @@ pip install -e . && python examples/run_demo.py
 The demo connects a mock Google account, shows the token stored encrypted and the scan not yet started, then runs the operator-started scan over a synthetic mailbox (192 messages, 3 events) built by `scripts/make_sample_data.py`. Output (demo data):
 
 ```text
-== 1. Connect (mock Google consent) ==
+== 1. Connect (mock Google OAuth consent) ==
   scopes granted: openid, email, profile, gmail.readonly, calendar.readonly
-  token stored encrypted: 120 bytes of ciphertext
+  token stored encrypted in SQLite: 120 bytes of ciphertext
   state: connected_awaiting_operator (no scan has run)
 
 == 2. Operator starts the scan ==
-  2026-12-02T02:01:30 scan started for diane.grant@harborlight.example.com by ops@example.com
+  2026-12-02T05:28:12 scan started for diane.grant@harborlight.example.com by ops@example.com
   state: scanned
 
 SCAN
@@ -120,4 +121,11 @@ CHECK AGAINST FIXTURE LABELS (demo output)
 
 ## Stack
 
-Python 3.9+, Gmail and Google Calendar APIs (read-only), `cryptography` (Fernet) for token storage, in-memory storage for the demo, optional Anthropic model as a second-opinion address check (mock by default), pytest, ruff.
+- **Google OAuth 2.0**, restricted-scope verified app, `gmail.readonly` + `calendar.readonly` ([`adapters/google_oauth.py`](src/inbox_mining/adapters/google_oauth.py))
+- **Gmail API** `users.messages.list` / `users.messages.get` with `format=metadata` ([`adapters/gmail_api.py`](src/inbox_mining/adapters/gmail_api.py))
+- **Google Calendar API** `events.list` ([`adapters/google_calendar.py`](src/inbox_mining/adapters/google_calendar.py))
+- **Claude Haiku** for the address second opinion ([`adapters/claude_haiku.py`](src/inbox_mining/adapters/claude_haiku.py))
+- **Supabase Postgres** for token and address storage in production; **SQLite** in this repo ([`adapters/sqlite_store.py`](src/inbox_mining/adapters/sqlite_store.py))
+- **Python** on **DigitalOcean** in production; `cryptography` (Fernet) for token encryption; pytest, ruff
+
+Every real adapter reads keys from environment variables (`.env.example`) and has a mock twin. The mocks are the default, so the demo and tests run with no keys and no network.
