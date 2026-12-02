@@ -3,7 +3,7 @@
 ## Flow
 
 ```mermaid
-%%{init: {"flowchart": {"htmlLabels": false}}}%%
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
 flowchart TD
     A["Client<br/>connects<br/>Google"] --> B["Google asks<br/>to read only"]
     B --> D{"Asks to<br/>change mail?"}

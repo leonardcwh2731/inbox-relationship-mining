@@ -17,7 +17,7 @@ An agency founder's real network lives in their Gmail and Calendar, not in their
 ## How it works
 
 ```mermaid
-%%{init: {"flowchart": {"htmlLabels": false}}}%%
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
 flowchart LR
     A["Connect<br/>Google,<br/>read-only"] --> B["Lock the key<br/>+ wait for<br/>operator"]
     B -->|"operator<br/>starts scan"| C["Read who<br/>wrote and<br/>who met"]
