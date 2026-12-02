@@ -29,4 +29,4 @@ target-version = "py39"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
-ignore = ["UP007", "UP006", "UP035"]
+ignore = ["UP006", "UP007", "UP035", "UP045"]
