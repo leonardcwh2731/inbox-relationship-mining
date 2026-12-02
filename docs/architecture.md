@@ -3,23 +3,23 @@
 ## Flow
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}}}%%
 flowchart TD
-    A["Client clicks<br/>Connect Google"] --> B["Google OAuth 2.0<br/>consent<br/>gmail.readonly +<br/>calendar.readonly"]
-    B --> C[OAuth callback]
-    C --> D{Any write scope?}
-    D -- yes --> X["Refuse, store<br/>nothing"]
-    D -- no --> E["Fernet-encrypt<br/>refresh token<br/>Supabase Postgres /<br/>SQLite"]
-    E --> F["State: connected,<br/>awaiting operator"]
-    F -. nothing happens until .-> G[Operator starts scan]
-    G --> H["Gmail API<br/>messages.list + get<br/>format=metadata,<br/>header allow-list"]
-    G --> I["Google Calendar API<br/>events.list<br/>attendee lists"]
-    H --> J[Per-address evidence]
+    A["Client<br/>connects<br/>Google"] --> B["Google asks<br/>to read only"]
+    B --> D{"Asks to<br/>change mail?"}
+    D -->|"yes"| X["Refuse,<br/>save nothing"]
+    D -->|"no"| E["Lock + save<br/>the key"]
+    E --> F["Wait for the<br/>operator"]
+    F -.->|"nothing<br/>until"| G["Operator<br/>starts scan"]
+    G --> H["Read who<br/>emailed whom<br/>(Gmail)"]
+    G --> I["Read who met<br/>(Google<br/>Calendar)"]
+    H --> J["Tally each<br/>address"]
     I --> J
-    J --> K["Screen, first rule<br/>wins<br/>internal / role /<br/>automated /<br/>free-mail /<br/>newsletter /<br/>drafts-only /<br/>mass-only / no<br/>reciprocity"]
-    K --> L["Claude Haiku second<br/>opinion<br/>can only remove"]
-    L --> M["Name-based dedupe<br/>name gate +<br/>active-month check"]
-    M --> N["Relationship list<br/>first-seen vs<br/>last-touch address"]
-    K --> O["Rejection counts per<br/>rule"]
+    J --> K["Drop noise,<br/>first rule<br/>wins"]
+    K --> L["Second check<br/>(Claude),<br/>remove-only"]
+    L --> M["Merge the<br/>same person"]
+    M --> N["List of real<br/>connections"]
+    K --> O["Count drops<br/>per rule"]
 ```
 
 ## Modules

@@ -17,21 +17,25 @@ An agency founder's real network lives in their Gmail and Calendar, not in their
 ## How it works
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}}}%%
 flowchart LR
-    A["Google OAuth 2.0<br/>read-only Gmail +<br/>Calendar scopes"] --> B["Fernet-encrypted<br/>token<br/>Supabase Postgres /<br/>SQLite<br/>awaiting operator"]
-    B -->|operator starts scan| C["Gmail API<br/>messages.list/get<br/>format=metadata<br/>Calendar API<br/>events.list"]
-    C --> D[Per-message filters<br/>drafts, blast cap]
-    D --> E["Per-address screen<br/>role, automated,<br/>free-mail,<br/>newsletter,<br/>reciprocity"]
-    E --> H["Claude Haiku<br/>second opinion,<br/>remove-only"]
-    H --> F[Name-based dedupe]
-    F --> G[Relationship list<br/>+ counts per rule]
+    A["Connect<br/>Google,<br/>read-only"] --> B["Lock the key<br/>+ wait for<br/>operator"]
+    B -->|"operator<br/>starts scan"| C["Read who<br/>wrote and<br/>who met"]
+    C --> D["Drop drafts<br/>+ mass<br/>emails"]
+    D --> E["Drop noise,<br/>keep two-way<br/>contacts"]
+    E --> H["Second check<br/>(Claude),<br/>remove-only"]
+    H --> F["Merge the<br/>same person"]
+    F --> G["List of real<br/>connections"]
 ```
 
-1. **Connect.** Google OAuth 2.0 (a restricted-scope verified app in production). The callback checks every granted scope against a read-only allow-list, encrypts the refresh token and stops. State: connected, awaiting operator.
-2. **Scan.** A named operator starts the scan. The Gmail API adapter calls `users.messages.list` then `users.messages.get` with `format=metadata` and a header allow-list (From, To, Cc, Date, and bulk-mail markers like List-Unsubscribe). The Google Calendar API adapter calls `events.list` and keeps only attendees, start time and status.
-3. **Per message.** Drafts are skipped. A message with more than 20 To+Cc recipients is a blast, and appearing on it counts for nothing. The cap is applied to each message, not each thread: big invite threads often carry small replies between the client's own teammates, and a per-thread test would wave everyone on the invite through.
-4. **Per address.** Rules run in order and the first one that fires is counted, so the report adds up. An address survives only with reciprocity. Claude Haiku then gives a second opinion on the survivors (list aliases, odd automated senders) and can only remove.
-5. **Dedupe.** Addresses with the same clean full name merge when each address plausibly belongs to that name and they were not in use in the same months at different companies. See [docs/architecture.md](docs/architecture.md).
+1. **Connect Google, read-only.** The founder signs in with Google (a restricted-scope verified app in production). Every permission granted is checked against a read-only list; anything that could change the mailbox is refused.
+2. **Lock the key + wait for operator.** The sign-in key is encrypted before it is stored, and nothing else happens. The account now waits for an operator.
+3. **Read who wrote and who met.** A named operator starts the scan. From Gmail it reads only who sent each email, who received it, the date, and bulk-mail markers such as an unsubscribe line, never the message itself. From Google Calendar it reads only who attended, when, and whether the event went ahead.
+4. **Drop drafts + mass emails.** Drafts are skipped. An email with more than 20 people on the To and Cc lines is a mass email, and appearing on it counts for nothing. This is judged email by email, not thread by thread: big invite threads often carry small replies between the client's own teammates, and a whole-thread test would wave everyone on the invite through.
+5. **Drop noise, keep two-way contacts.** Rules run in order and the first one that fires is counted, so the report adds up. An address survives only if the contact wrote, the client wrote to them directly, or they met in a small meeting.
+6. **Second check (Claude), remove-only.** Claude looks over the survivors for anything that is not a person (list aliases, odd automated senders). It can only remove, never add.
+7. **Merge the same person.** Addresses with the same clean full name merge when each address plausibly belongs to that name and they were not in use in the same months at different companies. See [docs/architecture.md](docs/architecture.md).
+8. **List of real connections.** One row per person, with the address the relationship started on and the one it last used.
 
 ## Results in production
 
