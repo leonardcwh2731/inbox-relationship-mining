@@ -9,6 +9,7 @@ from inbox_mining.pipeline import mine_relationships
 
 JANE = "Jane Roe <jane.roe@acme.example.com>"
 JANE_ADDR = "jane.roe@acme.example.com"
+FREE = {"freemail.example.com"}
 
 
 def run(messages, events=(), **kw):
@@ -90,11 +91,11 @@ def test_role_automated_freemail_and_internal_are_rejected_with_reasons():
         msg("info@acme.example.com", [CLIENT]),
         msg(CLIENT, ["info@acme.example.com"]),
         msg("Updates <no-reply@acme.example.com>", [CLIENT]),
-        msg("Jo Park <jo.park@gmail.com>", [CLIENT]),
-        msg(CLIENT, ["Jo Park <jo.park@gmail.com>"]),
+        msg("Jo Park <jo.park@freemail.example.com>", [CLIENT]),
+        msg(CLIENT, ["Jo Park <jo.park@freemail.example.com>"]),
         msg("Pat Kim <pat.kim@studio.example.com>", [CLIENT]),
     ]
-    result = run(messages)
+    result = run(messages, free_mail_domains=FREE)
     assert kept(result) == set()
     assert dict(result.rejections) == {
         "role_mailbox": 1,
@@ -106,7 +107,7 @@ def test_role_automated_freemail_and_internal_are_rejected_with_reasons():
 
 def test_rules_fire_in_order_and_each_address_is_counted_once():
     # A role mailbox on a free-mail domain is reported as a role mailbox, once.
-    result = run([msg("support@gmail.com", [CLIENT])])
+    result = run([msg("support@freemail.example.com", [CLIENT])], free_mail_domains=FREE)
     assert dict(result.rejections) == {"role_mailbox": 1}
     assert sum(result.rejections.values()) + len(kept(result)) == result.stats.addresses_seen
 

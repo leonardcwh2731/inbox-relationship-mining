@@ -3,6 +3,7 @@ from __future__ import annotations
 from conftest import CLIENT, crowd, msg
 
 from inbox_mining.filters import (
+    FREE_MAIL_DOMAINS,
     has_bulk_markers,
     is_automated_address,
     is_blast_message,
@@ -11,11 +12,16 @@ from inbox_mining.filters import (
 )
 
 
+def test_default_list_covers_consumer_mail_and_isps():
+    assert {"gmail.com", "yahoo.com", "outlook.com", "comcast.net"} <= FREE_MAIL_DOMAINS
+
+
 def test_free_mail_is_an_exact_domain_match():
-    assert is_free_mail("someone@gmail.com")
-    assert is_free_mail("someone@comcast.net")
-    assert not is_free_mail("someone@notgmail.com")
-    assert not is_free_mail("someone@gmail.com.acme.example.com")
+    domains = frozenset({"freemail.example.com"})
+    assert is_free_mail("jo.park@freemail.example.com", domains)
+    assert is_free_mail("Jo.Park@FreeMail.Example.com", domains)
+    assert not is_free_mail("jo.park@notfreemail.example.com", domains)
+    assert not is_free_mail("jo.park@freemail.example.com.acme.example.com", domains)
 
 
 def test_role_mailboxes_including_suffixed_variants():
